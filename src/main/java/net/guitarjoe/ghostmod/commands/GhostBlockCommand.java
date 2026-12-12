@@ -44,7 +44,7 @@ import java.util.function.Predicate;
 import static dev.xpple.clientarguments.arguments.CBlockPosArgument.*;
 import static dev.xpple.clientarguments.arguments.CBlockPredicateArgument.*;
 import static dev.xpple.clientarguments.arguments.CBlockStateArgument.*;
-import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
+import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.*;
 
 public class GhostBlockCommand {
 
@@ -68,7 +68,7 @@ public class GhostBlockCommand {
     }
 
     private static int setGhostBlock(FabricClientCommandSource source, BlockPos pos, BlockState state) throws CommandSyntaxException {
-        ClientLevel level = source.getLevel();
+        ClientLevel level = source.getWorld();
 
         if (ModUtils.check_GhostBlocks_enabled(source)) {
             return 0;
@@ -86,7 +86,7 @@ public class GhostBlockCommand {
     }
 
     private static int fillGhostBlocks(FabricClientCommandSource source, BlockPos from, BlockPos to, BlockState state, Predicate<BlockInWorld> filter) throws CommandSyntaxException {
-        ClientLevel level = source.getLevel();
+        ClientLevel level = source.getWorld();
 
         if (ModUtils.check_GhostBlocks_enabled(source)) {
             return 0;

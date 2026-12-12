@@ -10,7 +10,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 
-import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
+import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.*;
 import static dev.xpple.clientarguments.arguments.CBlockPosArgument.*;
 
 public class GhostDestroyBlockCommand {
@@ -24,7 +24,7 @@ public class GhostDestroyBlockCommand {
     }
 
     private static int destroyBlock(FabricClientCommandSource source, BlockPos pos) throws CommandSyntaxException {
-        ClientLevel level = source.getLevel();
+        ClientLevel level = source.getWorld();
 
         if (ModUtils.check_GhostBlocks_enabled(source)) {
             return 0;

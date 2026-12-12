@@ -7,7 +7,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.arguments.item.ItemArgument;
@@ -15,10 +15,11 @@ import net.minecraft.commands.arguments.item.ItemInput;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Prediction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.nbt.CompoundTag;
+
+import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.*;
 
 public class GhostItemCommand {
 
@@ -26,10 +27,10 @@ public class GhostItemCommand {
             new SimpleCommandExceptionType(Component.translatable("command.giveghostitem.failure"));
 
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher, CommandBuildContext context) {
-        dispatcher.register(ClientCommands.literal("ghostitem")
-                .then(ClientCommands.argument("item", ItemArgument.item(context))
+        dispatcher.register(literal("ghostitem")
+                .then(argument("item", ItemArgument.item(context))
                         .executes(ctx -> giveGhostitem(ctx, ItemArgument.getItem(ctx, "item"), 1))
-                        .then(ClientCommands.argument("count", IntegerArgumentType.integer(1))
+                        .then(argument("count", IntegerArgumentType.integer(1))
                                 .executes(ctx -> giveGhostitem(ctx, ItemArgument.getItem(ctx, "item"), IntegerArgumentType.getInteger(ctx, "count"))))));
     }
 
@@ -41,7 +42,7 @@ public class GhostItemCommand {
             throw ITEM_FAILED_EXCEPTION.create();
         }
 
-        ItemStack targetItem = itemInput.createItemStack(count);
+        ItemStack targetItem = itemInput.createItemStack(count, false);
 
         String itemKey = BuiltInRegistries.ITEM.getKey(targetItem.getItem()).toString();
 
@@ -55,8 +56,12 @@ public class GhostItemCommand {
 
             source.sendFeedback(Component.translatable("command.giveghostitem.creative"));
         } else {
-            if (!client.player.getInventory().add(targetItem)) {
-                client.player.drop(targetItem, false, Prediction.PREDICTED);
+            int freeSlot = client.player.getInventory().getFreeSlot();
+            if (freeSlot != -1) {
+                client.player.getInventory().setItem(freeSlot, targetItem);
+                source.sendFeedback(Component.translatable("command.giveghostitem.survival"));
+            } else {
+                throw ITEM_FAILED_EXCEPTION.create();
             }
             source.sendFeedback(Component.translatable("command.giveghostitem.success"));
         }

@@ -12,7 +12,7 @@ import net.minecraft.world.entity.player.Player;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
+import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.*;
 
 public class GhostInfoCommand {
 
@@ -23,7 +23,7 @@ public class GhostInfoCommand {
 
     private static int ghostInfo(FabricClientCommandSource source) {
         Minecraft client = source.getClient();
-        ClientLevel level = source.getLevel();
+        ClientLevel level = source.getWorld();
         Player player = client.player;
 
         source.sendFeedback(Component.translatable("command.ghostinfo.player_info"));
@@ -89,6 +89,6 @@ public class GhostInfoCommand {
         Component label = Component.translatable(translationKey);
         Component valuePart = Component.literal(": " + value.toString());
 
-        client.player.sendSystemMessage(label.copy().append(valuePart));
+        client.player.displayClientMessage(label.copy().append(valuePart), false);
     }
 }

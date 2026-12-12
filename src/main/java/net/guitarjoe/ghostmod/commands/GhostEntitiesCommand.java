@@ -18,7 +18,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.phys.Vec3;
 
 import static dev.xpple.clientarguments.arguments.CBlockPosArgument.*;
-import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
+import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.*;
 
 public class GhostEntitiesCommand {
     private static final java.util.Set<Integer> spawnedGhostEntityIds = new java.util.HashSet<>();
@@ -27,7 +27,7 @@ public class GhostEntitiesCommand {
         dispatcher.register(literal("ghostentity")
                 .then(literal("clear")
                         .executes(ctx -> clearAllGhostEntities(ctx.getSource())))
-                .then(argument("entity", CResourceArgument.resource(context, Registries.ENTITY_TYPE))
+                .then(argument("entity", CResourceArgument.registryEntry(context, Registries.ENTITY_TYPE))
                         .executes(ctx -> spawnGhostEntity(
                                 ctx.getSource(),
                                 CResourceArgument.getSummonableEntityType(ctx, "entity"),
@@ -41,7 +41,7 @@ public class GhostEntitiesCommand {
     }
 
     private static int spawnGhostEntity(FabricClientCommandSource source, Holder.Reference<EntityType<?>> entity, BlockPos pos) throws CommandSyntaxException {
-        ClientLevel level = source.getLevel();
+        ClientLevel level = source.getWorld();
 
         Entity gentity = entity.value().create(level, EntitySpawnReason.COMMAND);
         if (gentity == null) {
@@ -61,7 +61,7 @@ public class GhostEntitiesCommand {
     }
 
     private static int clearAllGhostEntities(FabricClientCommandSource source) {
-        ClientLevel level = source.getLevel();
+        ClientLevel level = source.getWorld();
 
         if (spawnedGhostEntityIds.isEmpty()) {
             source.sendFeedback(Component.translatable("command.clearallghostentities.no_current_entities"));

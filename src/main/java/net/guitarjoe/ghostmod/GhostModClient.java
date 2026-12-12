@@ -24,6 +24,7 @@ public class GhostModClient implements ClientModInitializer {
 		GhostItemCommand.register(dispatcher, context);
 		GhostParticleCommand.register(dispatcher, context);
 		GhostDestroyBlockCommand.register(dispatcher);
+		GhostWeatherCommand.register(dispatcher);
 	}
 
 }
